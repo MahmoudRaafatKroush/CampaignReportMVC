@@ -1,0 +1,536 @@
+@model CampaignReportMVC.Models.CampaignReportViewModel
+@{
+    ViewBag.Title = Model.CampaignName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.CampaignName - تقرير أداء متقدم</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@@Model.TotalComments;400;500;700;800;@Model.TotalShares&display=swap" rel="stylesheet">
+    
+</head>
+<body>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <!-- Export Button -->
+    <button class="export-btn">
+        <i class="fas fa-download"></i>
+        تصدير التقرير
+    </button>
+    
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+        للأعلى
+    </button>
+    
+    <!-- Themes Button -->
+    <button class="themes-btn">
+        <i class="fas fa-palette"></i>
+        السمات
+    </button>
+    
+    <!-- Themes Panel -->
+    <div class="themes-panel" id="themesPanel">
+        <div class="theme-option active" data-theme="default">
+            <div class="theme-color" style="background: linear-gradient(135deg, #4361EE, #3A86FF);"></div>
+            <span class="theme-name">أزرق داكن</span>
+        </div>
+        <div class="theme-option" data-theme="midnight">
+            <div class="theme-color" style="background: linear-gradient(135deg, #0F1B35, #1E3A5F);"></div>
+            <span class="theme-name">منتصف الليل</span>
+        </div>
+        <div class="theme-option" data-theme="forest">
+            <div class="theme-color" style="background: linear-gradient(135deg, #1B4332, #2D6A4F);"></div>
+            <span class="theme-name">غابة</span>
+        </div>
+        <div class="theme-option" data-theme="royal">
+            <div class="theme-color" style="background: linear-gradient(135deg, #3A0CA3, #4361EE);"></div>
+            <span class="theme-name">ملكي</span>
+        </div>
+        <div class="theme-option" data-theme="sunset">
+            <div class="theme-color" style="background: linear-gradient(135deg, #7209B7, #F72585);"></div>
+            <span class="theme-name">غروب</span>
+        </div>
+        <div class="theme-option" data-theme="coffee">
+            <div class="theme-color" style="background: linear-gradient(135deg, #5D4037, #8D6E63);"></div>
+            <span class="theme-name">قهوة</span>
+        </div>
+        <div class="theme-option" data-theme="ocean">
+            <div class="theme-color" style="background: linear-gradient(135deg, #006D77, #83C5BE);"></div>
+            <span class="theme-name">محيط</span>
+        </div>
+        <div class="theme-option" data-theme="purple">
+            <div class="theme-color" style="background: linear-gradient(135deg, #2D1B69, #5A2A8C);"></div>
+            <span class="theme-name">بنفسجي</span>
+        </div>
+        <div class="theme-option" data-theme="emerald">
+            <div class="theme-color" style="background: linear-gradient(135deg, #064E3B, #065F46);"></div>
+            <span class="theme-name">زمردي</span>
+        </div>
+        <div class="theme-option" data-theme="rose">
+            <div class="theme-color" style="background: linear-gradient(135deg, #831843, #BE185D);"></div>
+            <span class="theme-name">وردي</span>
+        </div>
+        <div class="theme-option" data-theme="amber">
+            <div class="theme-color" style="background: linear-gradient(135deg, #78350F, #D97706);"></div>
+            <span class="theme-name">كهرماني</span>
+        </div>
+        <div class="theme-option" data-theme="cyan">
+            <div class="theme-color" style="background: linear-gradient(135deg, #164E63, #0891B2);"></div>
+            <span class="theme-name">سماوي</span>
+        </div>
+        <div class="theme-option" data-theme="lime">
+            <div class="theme-color" style="background: linear-gradient(135deg, #365314, #65A30D);"></div>
+            <span class="theme-name">ليموني</span>
+        </div>
+        <div class="theme-option" data-theme="pink">
+            <div class="theme-color" style="background: linear-gradient(135deg, #831843, #DB2777);"></div>
+            <span class="theme-name">زهري</span>
+        </div>
+        <div class="theme-option" data-theme="indigo">
+            <div class="theme-color" style="background: linear-gradient(135deg, #312E81, #4338CA);"></div>
+            <span class="theme-name">نيلي</span>
+        </div>
+        <div class="theme-option" data-theme="teal">
+            <div class="theme-color" style="background: linear-gradient(135deg, #134E4A, #0D9488);"></div>
+            <span class="theme-name">بترقي</span>
+        </div>
+        <div class="theme-option" data-theme="orange">
+            <div class="theme-color" style="background: linear-gradient(135deg, #7C2D12, #EA580C);"></div>
+            <span class="theme-name">برتقالي</span>
+        </div>
+        <div class="theme-option" data-theme="violet">
+            <div class="theme-color" style="background: linear-gradient(135deg, #4C1D95, #7C3AED);"></div>
+            <span class="theme-name">بنفسجي فاتح</span>
+        </div>
+        <div class="theme-option" data-theme="sky">
+            <div class="theme-color" style="background: linear-gradient(135deg, #0C4A6E, #0284C7);"></div>
+            <span class="theme-name">سماء</span>
+        </div>
+        <div class="theme-option" data-theme="fuchsia">
+            <div class="theme-color" style="background: linear-gradient(135deg, #701A75, #C026D3);"></div>
+            <span class="theme-name">فوشيا</span>
+        </div>
+        <div class="theme-option" data-theme="stone">
+            <div class="theme-color" style="background: linear-gradient(135deg, #292524, #78716C);"></div>
+            <span class="theme-name">حجري</span>
+        </div>
+        <div class="theme-option" data-theme="zinc">
+            <div class="theme-color" style="background: linear-gradient(135deg, #18181B, #52525B);"></div>
+            <span class="theme-name">زنك</span>
+        </div>
+        <div class="theme-option" data-theme="neutral">
+            <div class="theme-color" style="background: linear-gradient(135deg, #262626, #737373);"></div>
+            <span class="theme-name">محايد</span>
+        </div>
+    </div>
+    
+    <!-- Notification System -->
+    <div class="notification-container" id="notificationContainer"></div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">جاري تحميل البيانات...</div>
+    </div>
+    
+    <!-- Export Modal -->
+    <div class="export-modal" id="exportModal">
+        <div class="export-modal-content">
+            <h3>تصدير التقرير</h3>
+            <p>اختر صيغة التصدير:</p>
+            <div class="export-options">
+                <button class="export-option" data-format="pdf">
+                    <i class="fas fa-file-pdf"></i>
+                    PDF
+                </button>
+                <button class="export-option" data-format="excel">
+                    <i class="fas fa-file-excel"></i>
+                    Excel
+                </button>
+                <button class="export-option" data-format="image">
+                    <i class="fas fa-image"></i>
+                    صورة
+                </button>
+            </div>
+            <div class="export-actions">
+                <button class="btn btn-outline" id="cancelExport">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+    </div>
+    
+    <!-- Floating Particles -->
+    <div class="floating-particles" id="particlesContainer"></div>
+    
+    <!-- Social Icons Animation -->
+    <div class="social-icons-animation" id="socialIconsAnimation"></div>
+    <div class="social-icons-animation-2" id="socialIconsAnimation2"></div>
+    
+    <!-- Floating Stars -->
+    <div class="floating-stars" id="starsContainer"></div>
+    
+    <div class="container"> 
+             <!-- Hero Section -->
+<section class="hero-section">
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">
+            <div class="x-mark-overlay"></div>
+            تقرير أداء الحملة
+        </div>
+        <h1 class="hero-title">@Model.CampaignName</h1>
+        <p class="hero-subtitle">تحليل متكامل باستخدام الذكاء الاصطناعي لأداء الحملة التسويقية</p>
+        <div class="hero-date">الجمعة 10 أكتوبر 2025</div>
+    </div>
+</section>
+
+<!-- التهنئة هنا - تحت المربع الأزرق وفي الناحية اليمين -->
+<div class="million-celebration-right" id="millionCelebration">
+    مبروك! 🎊 وصلنا للمليون مشاهدة!
+</div>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <!-- باقي المؤشرات -->
+</section>
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="section-header">
+                <h2 class="section-title">مؤشرات الأداء الرئيسية</h2>
+                <div class="live-counter">
+                    <div class="live-dot"></div>
+                    <span>بيانات مباشرة</span>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon"><i class="fas fa-eye"></i></div>
+                    <div class="number">١٬٤٦٦٬٢٩٤</div>
+                    <div class="label">إجمالي المشاهدات</div>
+                    <div class="trend up"><i class="fas fa-arrow-up"></i> زيادة ٢٧٪ عن الشهر الماضي</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="icon"><i class="fas fa-heart"></i></div>
+                    <div class="number">٤٨٬٠٩١</div>
+                    <div class="label">إعجابات</div>
+                    <div class="trend up"><i class="fas fa-arrow-up"></i> زيادة ٣٢٪ عن الشهر الماضي</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="icon"><i class="fas fa-share-alt"></i></div>
+                    <div class="number">٩٬٥٠٨</div>
+                    <div class="label">مشاركات</div>
+                    <div class="trend up"><i class="fas fa-arrow-up"></i> زيادة ١٨٪ عن الشهر الماضي</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="icon"><i class="fas fa-comments"></i></div>
+                    <div class="number">٤٬٥٨٧</div>
+                    <div class="label">تعليقات</div>
+                    <div class="trend up"><i class="fas fa-arrow-up"></i> زيادة ٢٣٪ عن الشهر الماضي</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Advanced Analytics Section -->
+        <section class="charts-section">
+            <div class="chart-card">
+                <h2 class="section-title">مقارنة أداء الحملة</h2>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2 class="section-title">توزيع الجمهور حسب المدن</h2>
+                <div class="chart-container">
+                    <canvas id="citiesChart"></canvas>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Real-time Metrics Section -->
+        <section class="chart-section">
+            <h2 class="section-title">مقاييس الأداء الزمنية</h2>
+            <div class="chart-container">
+                <canvas id="metricsChart"></canvas>
+            </div>
+        </section>
+        
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-card">
+                <h2 class="section-title">توزيع التفاعل حسب المنصة</h2>
+                <div class="chart-container">
+                    <canvas id="platformChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2 class="section-title">توزيع التفاعل حسب نوع المحتوى</h2>
+                <div class="chart-container">
+                    <canvas id="contentTypeChart"></canvas>
+                </div>
+            </div>
+        </section>
+        
+        <!-- AI Section -->
+        <section class="ai-section">
+            <div class="ai-header">
+                <div class="ai-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h2 class="section-title">تحليل الذكاء الاصطناعي</h2>
+                    <p class="section-subtitle">رؤى ذكية وتوصيات مبنية على تحليل البيانات</p>
+                </div>
+            </div>
+            
+            <div class="ai-content">
+                <div class="ai-recommendations">
+                    <h3 class="ai-title"><i class="fas fa-lightbulb"></i> توصيات الذكاء الاصطناعي</h3>
+                    <ul class="recommendation-list">
+                        <li class="recommendation-item">
+                            <h4>تحسين وقت النشر</h4>
+                            <p>الجمهور أكثر تفاعلاً بين ٨-١١ مساءً، ركز على النشر في هذا التوقيت</p>
+                        </li>
+                        <li class="recommendation-item">
+                            <h4>هاشتاقات جديدة مقترحة</h4>
+                            <p>#مطعم_سعودي_أصيل #وجبة_ما_after_الدوام #أكل_بيتي</p>
+                        </li>
+                        <li class="recommendation-item">
+                            <h4>تحسين معدل التحويل</h4>
+                            <p>إضافة رابط الحجز المباشر في الوصف يزيد التحويلات بنسبة ٤٠٪</p>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="ai-predictions">
+                    <h3 class="ai-title"><i class="fas fa-chart-line"></i> توقعات الأداء</h3>
+                    <ul class="prediction-list">
+                        <li class="prediction-item">
+                            <h4>النمو المتوقع</h4>
+                            <p>من المتوقع تحقيق ٢.١ مليون مشاهدة في الشهر القادم</p>
+                        </li>
+                        <li class="prediction-item">
+                            <h4>فرص النمو</h4>
+                            <p>٦٥٪ من الجمهور الجديد من فئة الشباب (١٨-٢٥ سنة)</p>
+                        </li>
+                        <li class="prediction-item">
+                            <h4>تحسين الأداء</h4>
+                            <p>تحسين جودة الفيديوهات قد يزيد التفاعل بنسبة ٣٥٪</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Chart Section -->
+        <section class="chart-section">
+            <h2 class="section-title">اتجاهات التفاعل الأسبوعية</h2>
+            <div class="chart-container">
+                <canvas id="engagementChart"></canvas>
+            </div>
+        </section>
+        
+        <!-- Campaign Overview -->
+        <section class="campaign-overview">
+            <div class="overview-content">
+                <h2 class="section-title">نظرة عامة على الحملة</h2>
+                <p class="overview-text">
+                    لقد أظهرت حملة "مضغوط بيئنا - سبتمبر" تفاعلاً قوياً وانتشاراً واسعاً على منصة تيك توك، 
+                    حيث تجاوزت الحملة جميع التوقعات وحققت أرقاماً قياسية في معدلات المشاهدة والتفاعل. 
+                    تميزت الحملة بمحتوى إبداعي جذاب استقطب جمهوراً واسعاً من مختلف الفئات العمرية.
+                </p>
+                <p class="overview-text">
+                    حققت الحملة وصولاً عضويًا استثنائيًا مع معدل تفاعل تجاوز ٧٪، وهو أعلى بكثير من متوسط 
+                    الصناعة. كما سجلت نسبة مشاركة مرتفعة تشير إلى قبول الجمهور للعلامة التجارية ومحتواها.
+                </p>
+                
+                <a href="#" class="btn" style="margin-top: 20px;">
+                    <i class="fas fa-chart-pie"></i> عرض التحليل الكامل
+                </a>
+            </div>
+            
+            <div class="hashtags-container">
+                <h3 class="hashtags-title">هاشتاقات الحملة</h3>
+                <div class="hashtags" id="hashtagsList">
+                    <span class="hashtag">#مضغوط_بيئنا</span>
+                    <span class="hashtag">#سابن</span>
+                    <span class="hashtag">#يزيد_الراجحي</span>
+                    <span class="hashtag">#مطاعم_الرياض</span>
+                    <span class="hashtag">#جدة</span>
+                    <span class="hashtag">#اكسيلور</span>
+                    <span class="hashtag">#fyp</span>
+                    <span class="hashtag">#مطاعم_جدة</span>
+                    <span class="hashtag">#تيك_توك</span>
+                    <span class="hashtag">#أكل_سعودي</span>
+                    <span class="hashtag">#مذاق_أصيل</span>
+                    <span class="hashtag">#طعام_تقليدي</span>
+                    <span class="hashtag">#مطبخ_سعودي</span>
+                    <span class="hashtag">#وجبة_بيتية</span>
+                    <span class="hashtag">#أكل_بيتي</span>
+                </div>
+                <button class="show-more-btn" id="showMoreBtn">
+                    <i class="fas fa-chevron-down"></i>
+                    عرض المزيد
+                </button>
+            </div>
+        </section>
+        
+        <!-- Top Videos Section -->
+        <section class="top-videos">
+            <div class="section-header">
+                <h2 class="section-title">أفضل الفيديوهات أداءً</h2>
+                <a href="#" class="btn btn-outline"><i class="fas fa-play-circle"></i> عرض الكل</a>
+            </div>
+            
+            <!-- فلتر الفيديوهات -->
+            <div class="videos-filter">
+                <button class="filter-btn active" data-filter="all">الكل</button>
+                <button class="filter-btn" data-filter="trending">الأكثر رواجاً</button>
+                <button class="filter-btn" data-filter="new">الأحدث</button>
+                <button class="filter-btn" data-filter="views">الأكثر مشاهدة</button>
+                <button class="filter-btn" data-filter="engagement">الأعلى تفاعلاً</button>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-input" id="videoSearch" placeholder="ابحث في الفيديوهات...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            
+            <div class="videos-container">
+                <div class="videos-grid" id="videosGrid">
+                    <!-- الفيديوهات ستتم إضافتها هنا ديناميكياً -->
+                </div>
+                
+                <div class="show-more-videos">
+                    <button class="btn btn-outline" id="showMoreVideosBtn">
+                        <i class="fas fa-plus"></i> عرض المزيد من الفيديوهات
+                    </button>
+                    <button class="btn btn-outline" id="showLessVideosBtn" style="display: none; margin-top: 10px;">
+                        <i class="fas fa-minus"></i> عرض أقل
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Videos Table Section -->
+        <section class="videos-table-section">
+            <h2 class="section-title">فيديوهات الحملة التفصيلية</h2>
+            <p class="section-subtitle">تحليل شامل لأعلى الفيديوهات تفاعلاً وانتشاراً</p>
+            
+            <!-- فلتر الجدول -->
+            <div class="videos-filter">
+                <button class="filter-btn active" data-filter="all">الكل</button>
+                <button class="filter-btn" data-filter="trending">رائج</button>
+                <button class="filter-btn" data-filter="new">جديد</button>
+            </div>
+            
+            <table class="videos-table" id="videosTable">
+                <!-- سيتم إضافة الصفوف ديناميكياً -->
+            </table>
+            
+            <div class="table-controls">
+                <button class="show-more-table-btn" id="showMoreTableBtn">
+                    <i class="fas fa-plus"></i> عرض المزيد
+                </button>
+                <button class="show-less-table-btn" id="showLessTableBtn">
+                    <i class="fas fa-minus"></i> عرض أقل
+                </button>
+            </div>
+        </section>
+        
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <button class="page-btn" id="prevBtn">
+                <i class="fas fa-arrow-right"></i>
+                السابق
+            </button>
+            <span class="page-info">الصفحة 1</span>
+            <button class="page-btn" id="nextBtn">
+                التالي
+                <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+        
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>التحليلات المتقدمة</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chart-network"></i> تحليل الشبكات الاجتماعية</a></li>
+                        <li><a href="#"><i class="fas fa-brain"></i> ذكاء اصطناعي تنبؤي</a></li>
+                        <li><a href="#"><i class="fas fa-download"></i> حزمة التقارير الكاملة</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>روابط سريعة</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-shield-alt"></i> سياسة الخصوصية</a></li>
+                        <li><a href="#"><i class="fas fa-file-contract"></i> شروط الإستخدام</a></li>
+                        <li><a href="#"><i class="fas fa-headset"></i> تواصل معنا</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>معلومات التواصل</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@concept-pls.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+966 56 747 2111</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>الرياض، المملكة العربية السعودية</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <span>الأحد - الخميس: ٨ صباحاً - ٥ مساءً</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2025 نظام التحليلات المتقدمة - جميع الحقوق محفوظة
+            </div>
+        </footer>
+    </div>
+
+    
+</body>
+</html>
